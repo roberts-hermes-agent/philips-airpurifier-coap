@@ -252,12 +252,22 @@ async def test_async_setup_registers_icons(hass: HomeAssistant) -> None:
     from unittest.mock import MagicMock
 
     from custom_components.philips_airpurifier_coap import async_setup
+    from custom_components.philips_airpurifier_coap.const import LOADER_URL
+    from homeassistant.loader import async_get_integration
 
     hass.http = MagicMock()
     hass.http.async_register_static_paths = AsyncMock()
-    with patch("custom_components.philips_airpurifier_coap.add_extra_js_url"):
+    with patch("custom_components.philips_airpurifier_coap.add_extra_js_url") as add_url:
         assert await async_setup(hass, {})
-    assert hass.http.async_register_static_paths.await_count >= 1
+
+    integration = await async_get_integration(hass, DOMAIN)
+    add_url.assert_called_once_with(hass, f"{LOADER_URL}?v={integration.version}")
+    static_paths = [
+        path.url_path
+        for call in hass.http.async_register_static_paths.await_args_list
+        for path in call.args[0]
+    ]
+    assert LOADER_URL in static_paths
 
 
 def test_listing_view_lists_icons() -> None:

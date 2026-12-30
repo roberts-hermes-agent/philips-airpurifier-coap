@@ -23,6 +23,7 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
 from .aioairctrl import CoAPClient
 from .config_entry_data import ConfigEntryData
@@ -111,7 +112,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await hass.http.async_register_static_paths(
         [StaticPathConfig(LOADER_URL, hass.config.path(LOADER_PATH), True)]
     )
-    add_extra_js_url(hass, LOADER_URL)
+    # Browsers cache the static loader. A release-specific URL fetches the new file.
+    integration = await async_get_integration(hass, DOMAIN)
+    add_extra_js_url(hass, f"{LOADER_URL}?v={integration.version}")
 
     iset = PAP
     iconpath = hass.config.path(ICONS_PATH + "/" + iset)
