@@ -145,6 +145,59 @@ async def test_fan_icon_states(hass: HomeAssistant, make_runtime) -> None:
 
 
 # --------------------------------------------------------------------------- #
+# PhilipsAC0950 and AC0951 preset readback
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize("model", ["AC0950", "AC0951"])
+@pytest.mark.parametrize("speed", [None, 1, 2, 3, 4])
+async def test_ac095x_auto_preset_is_independent_of_fan_speed(
+    hass: HomeAssistant, make_runtime, model: str, speed: int | None
+) -> None:
+    """Auto is reported at every speed, even when the speed is absent."""
+    status = {PhilipsApi.NEW2_POWER: 1, PhilipsApi.NEW2_MODE_B: 0}
+    if speed is not None:
+        status[PhilipsApi.NEW2_MODE_C] = speed
+    fan, runtime = _fan(hass, make_runtime, model, status)
+    assert fan.preset_mode == PresetMode.AUTO
+    runtime.client.set_control_values.assert_not_awaited()
+
+
+@pytest.mark.parametrize("model", ["AC0950", "AC0951"])
+@pytest.mark.parametrize(
+    ("power", "mode", "expected"),
+    [
+        (1, 17, PresetMode.SLEEP),
+        (1, 18, PresetMode.TURBO),
+        (1, 19, PresetMode.MEDIUM),
+        (0, 0, None),
+        (1, 99, None),
+    ],
+)
+async def test_ac095x_reads_preset_from_power_and_mode(
+    hass: HomeAssistant, make_runtime, model: str, power: int, mode: int, expected: str | None
+) -> None:
+    """The mode code identifies fixed modes, and off/unknown has no preset."""
+    fan, _ = _fan(
+        hass,
+        make_runtime,
+        model,
+        {PhilipsApi.NEW2_POWER: power, PhilipsApi.NEW2_MODE_B: mode, PhilipsApi.NEW2_MODE_C: 3},
+    )
+    assert fan.preset_mode == expected
+
+
+@pytest.mark.parametrize("model", ["AC0950", "AC0951"])
+async def test_ac095x_set_auto_keeps_original_command(
+    hass: HomeAssistant, make_runtime, model: str
+) -> None:
+    """The existing command still includes the initial speed field."""
+    fan, runtime = _fan(hass, make_runtime, model, {PhilipsApi.NEW2_POWER: 1})
+    await fan.async_set_preset_mode(PresetMode.AUTO)
+    runtime.client.set_control_values.assert_awaited_once_with(
+        data={PhilipsApi.NEW2_POWER: 1, PhilipsApi.NEW2_MODE_B: 0, PhilipsApi.NEW2_MODE_C: 1}
+    )
+
+
+# --------------------------------------------------------------------------- #
 # PhilipsAC1214 (devices/legacy.py) bespoke handling
 # --------------------------------------------------------------------------- #
 async def test_ac1214_special_handling(hass: HomeAssistant, make_runtime) -> None:

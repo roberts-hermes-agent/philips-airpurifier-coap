@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Backport [kongo09's AC0950/AC0951 preset readback fix](https://github.com/kongo09/philips-airpurifier-coap/pull/428). Auto remains visible even when the fan varies its speed. Commands sent to the device are unchanged.
 - Backport [kongo09's v0.37.2 icon fixes](https://github.com/kongo09/philips-airpurifier-coap/pull/431) to foXaCe v0.42.1. The Philips loader no longer overrides Home Assistant's icon renderer, so it leaves other two-tone icon sets intact. A versioned URL makes browsers load the new script after each update.
 
 ## [0.42.1] - 2026-10-29
