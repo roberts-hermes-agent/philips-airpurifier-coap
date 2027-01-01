@@ -1,8 +1,11 @@
 """Tests for the filter-reset buttons."""
 
-from custom_components.philips_airpurifier_coap import button
+import pytest
+
+from custom_components.philips_airpurifier_coap import button, sensor
 from custom_components.philips_airpurifier_coap.const import PhilipsApi
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 
 _BASE = {
     PhilipsApi.DEVICE_ID: "ABCD1234567890",
@@ -44,6 +47,55 @@ async def test_filter_reset_no_total_is_noop(hass: HomeAssistant, make_runtime) 
     btn._device_status.pop(PhilipsApi.FILTER_HEPA_TOTAL, None)
     await btn.async_press()
     runtime.client.set_control_value.assert_not_awaited()
+
+
+@pytest.mark.parametrize("model", ["AC0950", "AC0951"])
+async def test_filter_reset_waits_for_device_report(
+    hass: HomeAssistant, make_runtime, model
+) -> None:
+    """An acknowledged write is not a report that the counter has reset."""
+    pre = PhilipsApi.NEW2_FILTER_NANOPROTECT_PREFILTER
+    hepa = PhilipsApi.NEW2_FILTER_NANOPROTECT
+    status = {
+        pre: 3,
+        PhilipsApi.NEW2_FILTER_NANOPROTECT_PREFILTER_TOTAL: 720,
+        hepa: 6000,
+        PhilipsApi.NEW2_FILTER_NANOPROTECT_TOTAL: 9600,
+    }
+    entry, runtime = make_runtime(model=model, status={**_BASE, **status})
+    buttons: list = []
+    sensors: list = []
+    await button.async_setup_entry(hass, entry, lambda entities, *_: buttons.extend(entities))
+    await sensor.async_setup_entry(hass, entry, lambda entities, *_: sensors.extend(entities))
+    assert {e.unique_id for e in buttons} == {
+        f"{model}-ABCD1234567890-pre_filter_reset",
+        f"{model}-ABCD1234567890-nanoprotect_filter_reset",
+    }
+    btn = next(e for e in buttons if e._value_key == pre)
+    btn.async_write_ha_state = lambda: None
+    pre_sensor = next(e for e in sensors if e.entity_description.key == pre)
+    before = pre_sensor.native_value
+
+    await btn.async_press()
+    runtime.client.set_control_value.assert_awaited_once_with(pre, 720)
+    assert runtime.coordinator.data[pre] == 3
+    assert pre_sensor.native_value == before
+    assert runtime.coordinator.data[hepa] == 6000
+
+    runtime.coordinator.async_set_updated_data({**runtime.coordinator.data, pre: 720})
+    assert pre_sensor.native_value == 100
+    assert runtime.coordinator.data[hepa] == 6000
+
+
+async def test_filter_reset_preserves_command_errors(hass: HomeAssistant, make_runtime) -> None:
+    """A failed reset is surfaced to Home Assistant and never changes the counter."""
+    status = {PhilipsApi.FILTER_HEPA: 5, PhilipsApi.FILTER_HEPA_TOTAL: 100}
+    entities, runtime = await _setup(hass, make_runtime, "AC3033", status)
+    runtime.client.set_control_value.side_effect = OSError("offline")
+    with pytest.raises(HomeAssistantError) as err:
+        await entities[0].async_press()
+    assert err.value.translation_key == "command_failed"
+    assert runtime.coordinator.data[PhilipsApi.FILTER_HEPA] == 5
 
 
 async def test_button_unknown_model(hass: HomeAssistant, make_runtime) -> None:

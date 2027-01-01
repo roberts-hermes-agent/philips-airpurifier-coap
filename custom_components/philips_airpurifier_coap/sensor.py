@@ -438,7 +438,10 @@ class PhilipsFilterSensor(PhilipsEntity, SensorEntity):
 
     @property
     def _percentage(self) -> float:
-        return round(100.0 * self._value / self._total)
+        remaining = self._value
+        percentage = round(100.0 * remaining / self._total)
+        # A filter is only due at zero hours, not when the last hours round to zero.
+        return 1 if percentage == 0 and remaining > 0 else percentage
 
     @property
     def _time_remaining(self) -> str:

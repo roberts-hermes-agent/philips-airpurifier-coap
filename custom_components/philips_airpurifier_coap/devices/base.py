@@ -83,8 +83,10 @@ class PhilipsEntity(CoordinatorEntity[Coordinator]):
         self.config_entry_data.latest_status = self._device_status
         self.async_write_ha_state()
 
-    async def _async_set_control_value(self, key: str, value: Any) -> None:
-        """Send a single control value and optimistically update local state."""
+    async def _async_set_control_value(
+        self, key: str, value: Any, *, optimistic: bool = True
+    ) -> None:
+        """Send a single control value, optionally updating local state."""
         try:
             await self.coordinator.async_set_control_value(key, value)
         except Exception as ex:  # noqa: BLE001 - surface any client error to the user
@@ -93,8 +95,9 @@ class PhilipsEntity(CoordinatorEntity[Coordinator]):
                 translation_key="command_failed",
                 translation_placeholders={"name": self.config_entry_data.device_information.name},
             ) from ex
-        self._device_status[key] = value
-        self._handle_coordinator_update()
+        if optimistic:
+            self._device_status[key] = value
+            self._handle_coordinator_update()
 
     async def _async_set_control_values(self, data: dict[str, Any]) -> None:
         """Send several control values and optimistically update local state."""

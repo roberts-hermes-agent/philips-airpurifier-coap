@@ -74,10 +74,10 @@ class PhilipsFilterResetButton(PhilipsEntity, ButtonEntity):
     async def async_press(self) -> None:
         """Reset the filter by writing its total life back to the remaining-life key.
 
-        This mirrors what the Philips Air+ app does: the device acknowledges the
-        reset (it beeps) and the filter sensor jumps back to 100%.
+        An acknowledgement does not mean the reset was applied. Only the next
+        status reported by the device may update the filter counter.
         """
         total = self._device_status.get(self._total_key)
         if total is None:
             return
-        await self._async_set_control_value(self._value_key, total)
+        await self._async_set_control_value(self._value_key, total, optimistic=False)

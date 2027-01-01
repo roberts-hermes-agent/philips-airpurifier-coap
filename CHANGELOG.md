@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Keep filter counters unchanged after a reset command until the device reports the result ([kongo09 #412, confirmation fix only](https://github.com/kongo09/philips-airpurifier-coap/commit/8e88b69)).
+- Report 0% filter life only at zero remaining hours ([kongo09 #455](https://github.com/kongo09/philips-airpurifier-coap/pull/455)).
+- Read the display light's Auto effect from the device and restore the brightness saved by manual light scenes ([kongo09 #463](https://github.com/kongo09/philips-airpurifier-coap/pull/463)).
 - Backport [kongo09's AC0950/AC0951 preset readback fix](https://github.com/kongo09/philips-airpurifier-coap/pull/428). Auto remains visible even when the fan varies its speed. Commands sent to the device are unchanged.
 - Backport [kongo09's v0.37.2 icon fixes](https://github.com/kongo09/philips-airpurifier-coap/pull/431) to foXaCe v0.42.1. The Philips loader no longer overrides Home Assistant's icon renderer, so it leaves other two-tone icon sets intact. A versioned URL makes browsers load the new script after each update.
 
