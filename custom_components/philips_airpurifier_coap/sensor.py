@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
+from enum import StrEnum
 import logging
 from typing import TYPE_CHECKING, Any, cast
 
@@ -22,8 +23,9 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.typing import StateType
 
 from .const import ICON, FanAttributes, PhilipsApi
@@ -336,11 +338,23 @@ async def async_setup_entry(
         for description in SENSOR_TYPES
         if description.key in status and description.key not in unavailable_sensors
     ]
-    entities.extend(
-        PhilipsFilterSensor(hass, entry, config_entry_data, description)
+    filters = [
+        description
         for description in FILTER_TYPES
         if description.key in status and description.key not in unavailable_filters
-    )
+    ]
+    entities.extend(PhilipsFilterSensor(hass, entry, config_entry_data, desc) for desc in filters)
+    warning_filters = [desc for desc in filters if status.get(desc.type_key) != "none"]
+    if warning_filters or any(key in status for key in ERROR_CODES):
+        entities.append(
+            PhilipsWarningSensor(hass, entry, config_entry_data, WARNING, warning_filters)
+        )
+    if model_class and collect_class_attribute(model_class, "AVAILABLE_HUMIDIFIERS"):
+        entities.append(
+            PhilipsWarningSensor(
+                hass, entry, config_entry_data, HUMIDIFIER_WARNING, warning_filters
+            )
+        )
 
     async_add_entities(entities)
 
@@ -459,3 +473,154 @@ class PhilipsFilterSensor(PhilipsEntity, SensorEntity):
     def icon(self) -> str | None:
         """Return the icon of the filter sensor."""
         return _icon_from_map(self.native_value, self.entity_description.icon_map)
+
+
+class DeviceWarning(StrEnum):
+    """A decoded warning from a Philips device."""
+
+    UNKNOWN = "unknown_warning"
+    CLEAN_PRE_FILTER = "clean_pre_filter"
+    REPLACE_ACTIVE_CARBON = "replace_active_carbon_filter"
+    REPLACE_HEPA = "replace_hepa_filter"
+    REPLACE_NANOPROTECT = "replace_nanoprotect_filter"
+    NO_WATER = "no_water"
+    WATER_TANK_MISSING = "water_tank_missing"
+    REPLACE_WICK = "replace_wick"
+
+
+WARNING = "warning"
+HUMIDIFIER_WARNING = "humidifier_warning"
+NO_WARNING = "none"
+ERROR_CODES = (PhilipsApi.ERROR_CODE, PhilipsApi.NEW_ERROR_CODE, PhilipsApi.NEW2_ERROR_CODE)
+WARNING_TYPES = {
+    WARNING: (
+        DeviceWarning.UNKNOWN,
+        DeviceWarning.CLEAN_PRE_FILTER,
+        DeviceWarning.REPLACE_ACTIVE_CARBON,
+        DeviceWarning.REPLACE_HEPA,
+        DeviceWarning.REPLACE_NANOPROTECT,
+    ),
+    HUMIDIFIER_WARNING: (
+        DeviceWarning.NO_WATER,
+        DeviceWarning.WATER_TANK_MISSING,
+        DeviceWarning.REPLACE_WICK,
+    ),
+}
+FILTER_WARNINGS = {
+    str(FanAttributes.FILTER_PRE): DeviceWarning.CLEAN_PRE_FILTER,
+    str(FanAttributes.FILTER_ACTIVE_CARBON): DeviceWarning.REPLACE_ACTIVE_CARBON,
+    str(FanAttributes.FILTER_HEPA): DeviceWarning.REPLACE_HEPA,
+    str(FanAttributes.FILTER_NANOPROTECT): DeviceWarning.REPLACE_NANOPROTECT,
+    str(FanAttributes.FILTER_WICK): DeviceWarning.REPLACE_WICK,
+}
+
+
+def _warning_int(value: Any) -> int | None:
+    """Accept integer status fields, not bools, floats or invalid sentinels."""
+    if isinstance(value, bool) or not isinstance(value, (int, str)):
+        return None
+    try:
+        return int(value)
+    except ValueError:
+        return None
+
+
+class PhilipsWarningSensor(PhilipsEntity, SensorEntity):
+    """Show the most recent warning and expose all current warnings."""
+
+    entity_description: SensorEntityDescription
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        config: ConfigEntry,
+        config_entry_data: ConfigEntryData,
+        kind: str,
+        filters: list[PhilipsFilterEntityDescription],
+    ) -> None:
+        """Set up a diagnostic Enum sensor without replacing existing entities."""
+        super().__init__(hass, config, config_entry_data)
+        device = config_entry_data.device_information
+        self.entity_description = SensorEntityDescription(key=kind, translation_key=kind)
+        self._attr_unique_id = f"{device.model}-{device.device_id}-{kind}"
+        self._possible = WARNING_TYPES[kind]
+        self._attr_options = [NO_WARNING, *self._possible]
+        self._filters = filters
+        self._warnings: list[DeviceWarning] = []
+        self._cancel_next: CALLBACK_TYPE | None = None
+
+    @property
+    def native_value(self) -> str:
+        """Return the latest warning that is still active."""
+        return self._warnings[-1] if self._warnings else NO_WARNING
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Expose the active warnings and raw signed error code."""
+        return {"warnings": self._current_warnings(), FanAttributes.ERROR_CODE: self._error_code}
+
+    @property
+    def _error_code(self) -> int | None:
+        status = self._device_status
+        return _warning_int(next((status[key] for key in ERROR_CODES if key in status), 0))
+
+    def _current_warnings(self) -> list[DeviceWarning]:
+        status = self._device_status
+        warnings = {
+            FILTER_WARNINGS[str(desc.translation_key)]
+            for desc in self._filters
+            if status.get(desc.type_key) != "none" and _warning_int(status.get(desc.key)) == 0
+        }
+        code = (self._error_code or 0) & 0xFFFF  # Newer models use a signed field.
+        if code == 0x8000:
+            warnings.add(DeviceWarning.WATER_TANK_MISSING)
+        if code & 0x0001:
+            warnings.add(DeviceWarning.CLEAN_PRE_FILTER)
+        if code & 0x0100:
+            warnings.add(DeviceWarning.NO_WATER)
+        if code & ~(0xC0C2 | 0x0001 | 0x0100):
+            warnings.add(DeviceWarning.UNKNOWN)
+        return [warning for warning in self._possible if warning in warnings]
+
+    async def async_added_to_hass(self) -> None:
+        """Initialize warning history only from a live status, if we have one."""
+        await super().async_added_to_hass()
+        self._update_warnings()
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Cancel any pending state writes before unloading the entity."""
+        self._cancel_warning_timer()
+        await super().async_will_remove_from_hass()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._update_warnings()
+        super()._handle_coordinator_update()
+
+    @callback
+    def _cancel_warning_timer(self) -> None:
+        if self._cancel_next is not None:
+            self._cancel_next()
+            self._cancel_next = None
+
+    @callback
+    def _register_next(self, _now: datetime) -> None:
+        self._cancel_next = None
+        self._update_warnings()
+        self.async_write_ha_state()
+
+    @callback
+    def _update_warnings(self) -> None:
+        if not self.available:
+            self._cancel_warning_timer()
+            self._warnings.clear()
+            return
+        current = self._current_warnings()
+        self._warnings = [warning for warning in self._warnings if warning in current]
+        new = [warning for warning in current if warning not in self._warnings]
+        if new and self._cancel_next is None:
+            self._warnings.append(new[0])
+            if len(new) > 1:
+                self._cancel_next = async_call_later(self.hass, 1, self._register_next)

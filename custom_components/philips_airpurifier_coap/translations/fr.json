@@ -279,6 +279,54 @@
       }
     },
     "sensor": {
+      "humidifier_warning": {
+        "name": "Avertissement de l'humidificateur",
+        "state": {
+          "no_water": "Pas d'eau",
+          "none": "Aucun",
+          "replace_wick": "Remplacer la mèche d'humidification",
+          "water_tank_missing": "Réservoir d'eau absent"
+        },
+        "state_attributes": {
+          "error_code": {
+            "name": "Code d'erreur"
+          },
+          "warnings": {
+            "name": "Avertissements en cours",
+            "state": {
+              "no_water": "Pas d'eau",
+              "replace_wick": "Remplacer la mèche d'humidification",
+              "water_tank_missing": "Réservoir d'eau absent"
+            }
+          }
+        }
+      },
+      "warning": {
+        "name": "Avertissement",
+        "state": {
+          "clean_pre_filter": "Nettoyer le préfiltre",
+          "none": "Aucun",
+          "replace_active_carbon_filter": "Remplacer le filtre à charbon actif",
+          "replace_hepa_filter": "Remplacer le filtre HEPA",
+          "replace_nanoprotect_filter": "Remplacer le filtre NanoProtect",
+          "unknown_warning": "Avertissement inconnu"
+        },
+        "state_attributes": {
+          "error_code": {
+            "name": "Code d'erreur"
+          },
+          "warnings": {
+            "name": "Avertissements en cours",
+            "state": {
+              "clean_pre_filter": "Nettoyer le préfiltre",
+              "replace_active_carbon_filter": "Remplacer le filtre à charbon actif",
+              "replace_hepa_filter": "Remplacer le filtre HEPA",
+              "replace_nanoprotect_filter": "Remplacer le filtre NanoProtect",
+              "unknown_warning": "Avertissement inconnu"
+            }
+          }
+        }
+      },
       "active_carbon_filter": {
         "name": "Filtre à charbon actif"
       },

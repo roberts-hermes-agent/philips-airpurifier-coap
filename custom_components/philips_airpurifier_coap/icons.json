@@ -211,6 +211,18 @@
       }
     },
     "sensor": {
+      "humidifier_warning": {
+        "default": "mdi:alert-circle-outline",
+        "state": {
+          "none": "mdi:check-circle-outline"
+        }
+      },
+      "warning": {
+        "default": "mdi:alert-circle-outline",
+        "state": {
+          "none": "mdi:check-circle-outline"
+        }
+      },
       "gas_level": {
         "default": "pap:gas"
       },

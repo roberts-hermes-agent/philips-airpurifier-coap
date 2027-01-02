@@ -89,6 +89,8 @@ class Coordinator(DataUpdateCoordinator[DeviceStatus]):
         self.client = client
         self.host = host
         self.data = status or {}
+        # The saved status is needed for platform discovery, not live readings.
+        self.last_update_success = False
 
         self._observe_task: asyncio.Task[None] | None = None
         self._reconnect_task: asyncio.Task[None] | None = None
@@ -108,7 +110,7 @@ class Coordinator(DataUpdateCoordinator[DeviceStatus]):
 
         Called from ``async_setup_entry`` once the platforms are set up so that
         the connection handshake never blocks Home Assistant startup. Entities
-        hold the last known status until the first status report arrives.
+        remain unavailable until the first status report arrives.
         """
         if self.client is not None:
             return
@@ -124,7 +126,7 @@ class Coordinator(DataUpdateCoordinator[DeviceStatus]):
             _LOGGER.error("First refresh failed for host %s", self.host)
             raise ConfigEntryNotReady from ex
 
-        self.data = status
+        self.async_set_updated_data(status)
         self._timeout = timeout or DEFAULT_TIMEOUT
         _LOGGER.debug("Finished first refresh for host %s", self.host)
 

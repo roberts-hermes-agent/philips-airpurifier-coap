@@ -406,6 +406,7 @@ async def test_observe_stop_during_reconnect_stays_available(hass: HomeAssistant
             yield  # pragma: no cover - makes this an async generator
 
     coord = Coordinator(hass, _FailingClient({"pwr": "1"}), "1.2.3.4", {"pwr": "1"})
+    await coord.async_first_refresh()
     coord._reconnecting = True  # a reconnect is tearing the old client down
     coord.async_add_listener(lambda: None)
     await hass.async_block_till_done()

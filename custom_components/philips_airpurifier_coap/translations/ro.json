@@ -279,6 +279,54 @@
       }
     },
     "sensor": {
+      "humidifier_warning": {
+        "name": "Avertizare umidificator",
+        "state": {
+          "no_water": "Lipsă apă",
+          "none": "Niciuna",
+          "replace_wick": "Înlocuiți elementul de umidificare",
+          "water_tank_missing": "Rezervorul de apă lipsește"
+        },
+        "state_attributes": {
+          "error_code": {
+            "name": "Cod de eroare"
+          },
+          "warnings": {
+            "name": "Avertizări active",
+            "state": {
+              "no_water": "Lipsă apă",
+              "replace_wick": "Înlocuiți elementul de umidificare",
+              "water_tank_missing": "Rezervorul de apă lipsește"
+            }
+          }
+        }
+      },
+      "warning": {
+        "name": "Avertizare",
+        "state": {
+          "clean_pre_filter": "Curățați prefiltrul",
+          "none": "Niciuna",
+          "replace_active_carbon_filter": "Înlocuiți filtrul cu carbon activ",
+          "replace_hepa_filter": "Înlocuiți filtrul HEPA",
+          "replace_nanoprotect_filter": "Înlocuiți filtrul NanoProtect",
+          "unknown_warning": "Avertizare necunoscută"
+        },
+        "state_attributes": {
+          "error_code": {
+            "name": "Cod de eroare"
+          },
+          "warnings": {
+            "name": "Avertizări active",
+            "state": {
+              "clean_pre_filter": "Curățați prefiltrul",
+              "replace_active_carbon_filter": "Înlocuiți filtrul cu carbon activ",
+              "replace_hepa_filter": "Înlocuiți filtrul HEPA",
+              "replace_nanoprotect_filter": "Înlocuiți filtrul NanoProtect",
+              "unknown_warning": "Avertizare necunoscută"
+            }
+          }
+        }
+      },
       "active_carbon_filter": {
         "name": "Filtru carbon activ"
       },

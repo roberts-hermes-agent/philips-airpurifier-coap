@@ -76,6 +76,7 @@ def make_runtime(
 
         client = FakeClient(data_status)
         coordinator = Coordinator(hass, client, "192.168.1.100", data_status, config_entry=entry)
+        coordinator.async_set_updated_data(data_status)
         runtime = ConfigEntryData(
             device_information=DeviceInformation(
                 model=model,
@@ -97,7 +98,9 @@ def make_runtime(
 def setup_model(hass: HomeAssistant, bypass_integration_deps):
     """Return an async factory that fully sets up the integration for a model."""
 
-    async def _setup(model: str, status: dict, *, with_status: bool = True):
+    async def _setup(
+        model: str, status: dict, *, with_status: bool = True, initial_report: bool = True
+    ):
         data = {
             CONF_HOST: "1.2.3.4",
             CONF_MODEL: model,
@@ -114,6 +117,8 @@ def setup_model(hass: HomeAssistant, bypass_integration_deps):
         )
         entry.add_to_hass(hass)
         client = FakeClient(status)
+        if initial_report:
+            client.queue.put_nowait(status.copy())
         with (
             patch(
                 "custom_components.philips_airpurifier_coap.CoAPClient.create",

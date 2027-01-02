@@ -279,6 +279,54 @@
       }
     },
     "sensor": {
+      "humidifier_warning": {
+        "name": "Предупреждение за овлажнителя",
+        "state": {
+          "no_water": "Няма вода",
+          "none": "Няма",
+          "replace_wick": "Сменете овлажняващия филтър",
+          "water_tank_missing": "Резервоарът за вода липсва"
+        },
+        "state_attributes": {
+          "error_code": {
+            "name": "Код на грешка"
+          },
+          "warnings": {
+            "name": "Текущи предупреждения",
+            "state": {
+              "no_water": "Няма вода",
+              "replace_wick": "Сменете овлажняващия филтър",
+              "water_tank_missing": "Резервоарът за вода липсва"
+            }
+          }
+        }
+      },
+      "warning": {
+        "name": "Предупреждение",
+        "state": {
+          "clean_pre_filter": "Почистете предфилтъра",
+          "none": "Няма",
+          "replace_active_carbon_filter": "Сменете филтъра с активен въглен",
+          "replace_hepa_filter": "Сменете HEPA филтъра",
+          "replace_nanoprotect_filter": "Сменете NanoProtect филтъра",
+          "unknown_warning": "Неизвестно предупреждение"
+        },
+        "state_attributes": {
+          "error_code": {
+            "name": "Код на грешка"
+          },
+          "warnings": {
+            "name": "Текущи предупреждения",
+            "state": {
+              "clean_pre_filter": "Почистете предфилтъра",
+              "replace_active_carbon_filter": "Сменете филтъра с активен въглен",
+              "replace_hepa_filter": "Сменете HEPA филтъра",
+              "replace_nanoprotect_filter": "Сменете NanoProtect филтъра",
+              "unknown_warning": "Неизвестно предупреждение"
+            }
+          }
+        }
+      },
       "active_carbon_filter": {
         "name": "Активен въглен филтър"
       },

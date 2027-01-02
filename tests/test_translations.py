@@ -63,7 +63,8 @@ def _code_translation_keys() -> dict[str, set[str]]:
         "number": {str(d.translation_key) for d in number.NUMBER_TYPES},
         "select": {str(d.translation_key) for d in select.SELECT_TYPES},
         "sensor": {str(d.translation_key) for d in sensor.SENSOR_TYPES}
-        | {str(d.translation_key) for d in sensor.FILTER_TYPES},
+        | {str(d.translation_key) for d in sensor.FILTER_TYPES}
+        | set(sensor.WARNING_TYPES),
         "switch": {str(d.translation_key) for d in switch.SWITCH_TYPES},
     }
     # Two binary sensors set their translation key on the class instead of on
@@ -94,6 +95,14 @@ def test_strings_and_en_translation_are_identical() -> None:
     strings = _flatten(_load(COMPONENT_DIR / "strings.json"))
     en = _flatten(_load(TRANSLATIONS_DIR / "en.json"))
     assert strings == en
+
+
+def test_warning_enum_translations_match_options() -> None:
+    """Every warning option and warning-list value has a frontend label."""
+    translated = _load(COMPONENT_DIR / "strings.json")["entity"]["sensor"]
+    for kind, options in sensor.WARNING_TYPES.items():
+        assert set(translated[kind]["state"]) == {sensor.NO_WARNING, *options}
+        assert set(translated[kind]["state_attributes"]["warnings"]["state"]) == set(options)
 
 
 @pytest.mark.parametrize("language", LANGUAGES)

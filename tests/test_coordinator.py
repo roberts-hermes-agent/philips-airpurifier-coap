@@ -192,6 +192,7 @@ async def test_corrupt_packet_during_reconnect_does_not_reschedule(
     """A corrupt packet while a reconnect is already in flight schedules nothing."""
     client = FakeClient({"pwr": "1"})
     coord = _make_coordinator(hass, client, {"pwr": "1"})
+    await coord.async_first_refresh()
     coord._reconnecting = True  # a reconnect is already tearing the client down
 
     with patch(

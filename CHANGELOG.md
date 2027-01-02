@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add diagnostic warning sensors for supported purifier and humidifier reports, alongside the existing filter maintenance entities ([kongo09 #474](https://github.com/kongo09/philips-airpurifier-coap/pull/474)).
+
 ### Fixed
 
+- Keep devices unavailable until the first live report after setup or restart. Saved status is used only for discovery, so entity IDs are preserved and no extra network request is needed ([kongo09 #479](https://github.com/kongo09/philips-airpurifier-coap/pull/479)).
 - Keep filter counters unchanged after a reset command until the device reports the result ([kongo09 #412, confirmation fix only](https://github.com/kongo09/philips-airpurifier-coap/commit/8e88b69)).
 - Report 0% filter life only at zero remaining hours ([kongo09 #455](https://github.com/kongo09/philips-airpurifier-coap/pull/455)).
 - Read the display light's Auto effect from the device and restore the brightness saved by manual light scenes ([kongo09 #463](https://github.com/kongo09/philips-airpurifier-coap/pull/463)).

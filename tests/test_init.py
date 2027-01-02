@@ -56,6 +56,8 @@ def _make_entry(model: str = "AC3033", status: dict | None = None, with_status: 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry, client: FakeClient) -> bool:
     """Set up the integration with a mocked client and no icon registration."""
     entry.add_to_hass(hass)
+    if CONF_STATUS in entry.data:
+        client.queue.put_nowait(client.initial_status.copy())
     with (
         patch(
             "custom_components.philips_airpurifier_coap.CoAPClient.create",

@@ -279,6 +279,54 @@
       }
     },
     "sensor": {
+      "humidifier_warning": {
+        "name": "Humidifier warning",
+        "state": {
+          "no_water": "No water",
+          "none": "None",
+          "replace_wick": "Replace the wick",
+          "water_tank_missing": "Water tank missing"
+        },
+        "state_attributes": {
+          "error_code": {
+            "name": "Error code"
+          },
+          "warnings": {
+            "name": "Current warnings",
+            "state": {
+              "no_water": "No water",
+              "replace_wick": "Replace the wick",
+              "water_tank_missing": "Water tank missing"
+            }
+          }
+        }
+      },
+      "warning": {
+        "name": "Warning",
+        "state": {
+          "clean_pre_filter": "Clean the pre-filter",
+          "none": "None",
+          "replace_active_carbon_filter": "Replace the active carbon filter",
+          "replace_hepa_filter": "Replace the HEPA filter",
+          "replace_nanoprotect_filter": "Replace the NanoProtect filter",
+          "unknown_warning": "Unknown warning"
+        },
+        "state_attributes": {
+          "error_code": {
+            "name": "Error code"
+          },
+          "warnings": {
+            "name": "Current warnings",
+            "state": {
+              "clean_pre_filter": "Clean the pre-filter",
+              "replace_active_carbon_filter": "Replace the active carbon filter",
+              "replace_hepa_filter": "Replace the HEPA filter",
+              "replace_nanoprotect_filter": "Replace the NanoProtect filter",
+              "unknown_warning": "Unknown warning"
+            }
+          }
+        }
+      },
       "active_carbon_filter": {
         "name": "Active carbon filter"
       },

@@ -279,6 +279,54 @@
       }
     },
     "sensor": {
+      "humidifier_warning": {
+        "name": "Advertencia del humidificador",
+        "state": {
+          "no_water": "Sin agua",
+          "none": "Ninguna",
+          "replace_wick": "Sustituir la mecha de humidificación",
+          "water_tank_missing": "Falta el depósito de agua"
+        },
+        "state_attributes": {
+          "error_code": {
+            "name": "Código de error"
+          },
+          "warnings": {
+            "name": "Advertencias actuales",
+            "state": {
+              "no_water": "Sin agua",
+              "replace_wick": "Sustituir la mecha de humidificación",
+              "water_tank_missing": "Falta el depósito de agua"
+            }
+          }
+        }
+      },
+      "warning": {
+        "name": "Advertencia",
+        "state": {
+          "clean_pre_filter": "Limpiar el prefiltro",
+          "none": "Ninguna",
+          "replace_active_carbon_filter": "Sustituir el filtro de carbón activo",
+          "replace_hepa_filter": "Sustituir el filtro HEPA",
+          "replace_nanoprotect_filter": "Sustituir el filtro NanoProtect",
+          "unknown_warning": "Advertencia desconocida"
+        },
+        "state_attributes": {
+          "error_code": {
+            "name": "Código de error"
+          },
+          "warnings": {
+            "name": "Advertencias actuales",
+            "state": {
+              "clean_pre_filter": "Limpiar el prefiltro",
+              "replace_active_carbon_filter": "Sustituir el filtro de carbón activo",
+              "replace_hepa_filter": "Sustituir el filtro HEPA",
+              "replace_nanoprotect_filter": "Sustituir el filtro NanoProtect",
+              "unknown_warning": "Advertencia desconocida"
+            }
+          }
+        }
+      },
       "active_carbon_filter": {
         "name": "Filtro de carbón activo"
       },

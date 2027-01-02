@@ -279,6 +279,54 @@
       }
     },
     "sensor": {
+      "humidifier_warning": {
+        "name": "Upozornenie zvlhčovača",
+        "state": {
+          "no_water": "Bez vody",
+          "none": "Žiadne",
+          "replace_wick": "Vymeňte zvlhčovací filter",
+          "water_tank_missing": "Chýba nádrž na vodu"
+        },
+        "state_attributes": {
+          "error_code": {
+            "name": "Kód chyby"
+          },
+          "warnings": {
+            "name": "Aktuálne upozornenia",
+            "state": {
+              "no_water": "Bez vody",
+              "replace_wick": "Vymeňte zvlhčovací filter",
+              "water_tank_missing": "Chýba nádrž na vodu"
+            }
+          }
+        }
+      },
+      "warning": {
+        "name": "Upozornenie",
+        "state": {
+          "clean_pre_filter": "Vyčistite predfilter",
+          "none": "Žiadne",
+          "replace_active_carbon_filter": "Vymeňte filter s aktívnym uhlím",
+          "replace_hepa_filter": "Vymeňte filter HEPA",
+          "replace_nanoprotect_filter": "Vymeňte filter NanoProtect",
+          "unknown_warning": "Neznáme upozornenie"
+        },
+        "state_attributes": {
+          "error_code": {
+            "name": "Kód chyby"
+          },
+          "warnings": {
+            "name": "Aktuálne upozornenia",
+            "state": {
+              "clean_pre_filter": "Vyčistite predfilter",
+              "replace_active_carbon_filter": "Vymeňte filter s aktívnym uhlím",
+              "replace_hepa_filter": "Vymeňte filter HEPA",
+              "replace_nanoprotect_filter": "Vymeňte filter NanoProtect",
+              "unknown_warning": "Neznáme upozornenie"
+            }
+          }
+        }
+      },
       "active_carbon_filter": {
         "name": "Filter s aktívnym uhlím"
       },

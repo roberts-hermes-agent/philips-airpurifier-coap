@@ -197,7 +197,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PhilipsConfigEntry) -> b
         new_data[CONF_STATUS] = status
         hass.config_entries.async_update_entry(entry, data=new_data)
     else:
-        # Modern entries carry the last known status, so the CoAP handshake can
+        # Modern entries carry a setup-time status for discovery, so the CoAP handshake can
         # run in the background instead of blocking Home Assistant startup.
         status = entry.data[CONF_STATUS]
         coordinator = Coordinator(hass, None, host, status, config_entry=entry)
